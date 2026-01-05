@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fetch API Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-8">
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-4xl font-bold text-gray-800 mb-8">Fetch API Demo</h1>
+
+    <!-- API Base URL Input -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4">API Configuration</h2>
+      <div class="flex gap-4">
+        <input type="text" id="apiUrl" value="https://jsonplaceholder.typicode.com/posts" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="API Base URL">
+        <button onclick="testConnection()" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+          Test Connection
+        </button>
+      </div>
+      <p class="text-sm text-gray-600 mt-2">Using JSONPlaceholder as demo API</p>
+    </div>
+
+    <!-- GET Request -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4">GET - Fetch Data</h2>
+      <div class="flex gap-4 mb-4">
+        <input type="number" id="getId" placeholder="Post ID (optional)" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button onclick="getData()" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+          GET
+        </button>
+      </div>
+      <div id="getResult" class="bg-gray-50 p-4 rounded-lg text-sm overflow-auto max-h-64"></div>
+    </div>
+
+    <!-- POST Request -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4">POST - Create New Data</h2>
+      <div class="space-y-3 mb-4">
+        <input type="text" id="postTitle" placeholder="Title" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <textarea id="postBody" placeholder="Body" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        <button onclick="postData()" class="w-full px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+          POST
+        </button>
+      </div>
+      <div id="postResult" class="bg-gray-50 p-4 rounded-lg text-sm overflow-auto max-h-64"></div>
+    </div>
+
+    <!-- PUT Request -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4">PUT - Replace Entire Resource</h2>
+      <div class="space-y-3 mb-4">
+        <input type="number" id="putId" placeholder="Post ID to replace" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <input type="text" id="putTitle" placeholder="New Title" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <textarea id="putBody" placeholder="New Body" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        <button onclick="putData()" class="w-full px-6 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition">
+          PUT
+        </button>
+      </div>
+      <div id="putResult" class="bg-gray-50 p-4 rounded-lg text-sm overflow-auto max-h-64"></div>
+    </div>
+
+    <!-- PATCH Request -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4">PATCH - Partial Update</h2>
+      <div class="space-y-3 mb-4">
+        <input type="number" id="patchId" placeholder="Post ID to update" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <input type="text" id="patchTitle" placeholder="Updated Title (optional)" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button onclick="patchData()" class="w-full px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+          PATCH
+        </button>
+      </div>
+      <div id="patchResult" class="bg-gray-50 p-4 rounded-lg text-sm overflow-auto max-h-64"></div>
+    </div>
+
+    <!-- DELETE Request -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4">DELETE - Remove Resource</h2>
+      <div class="flex gap-4 mb-4">
+        <input type="number" id="deleteId" placeholder="Post ID to delete" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button onclick="deleteData()" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+          DELETE
+        </button>
+      </div>
+      <div id="deleteResult" class="bg-gray-50 p-4 rounded-lg text-sm overflow-auto max-h-64"></div>
+    </div>
+
+    <!-- Request Log -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-semibold">Request Log</h2>
+        <button onclick="clearLog()" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition text-sm">
+          Clear Log
+        </button>
+      </div>
+      <div id="requestLog" class="bg-gray-50 p-4 rounded-lg text-sm overflow-auto max-h-96 space-y-2"></div>
+    </div>
+  </div>
+
+  <script>
+    const log = [];
+
+    function getApiUrl() {
+      return document.getElementById('apiUrl').value;
+    }
+
+    function logRequest(method, url, status, response) {
+      const timestamp = new Date().toLocaleTimeString();
+      const logEntry = {
+        timestamp,
+        method,
+        url,
+        status,
+        response
+      };
+      log.unshift(logEntry);
+      updateLog();
+    }
+
+    function updateLog() {
+      const logDiv = document.getElementById('requestLog');
+      logDiv.innerHTML = log.map(entry => `
+        <div class="border-l-4 ${getStatusColor(entry.status)} pl-3 py-2">
+          <div class="font-semibold">${entry.timestamp} - ${entry.method} - Status: ${entry.status}</div>
+          <div class="text-gray-600">${entry.url}</div>
+        </div>
+      `).join('');
+    }
+
+    function getStatusColor(status) {
+      if (status >= 200 && status < 300) return 'border-green-500';
+      if (status >= 400 && status < 500) return 'border-yellow-500';
+      if (status >= 500) return 'border-red-500';
+      return 'border-gray-500';
+    }
+
+    function clearLog() {
+      log.length = 0;
+      updateLog();
+    }
+
+    function displayResult(elementId, data, status) {
+      const el = document.getElementById(elementId);
+      el.innerHTML = `
+        <div class="mb-2 font-semibold ${status >= 200 && status < 300 ? 'text-green-600' : 'text-red-600'}">
+          Status: ${status}
+        </div>
+        <pre class="whitespace-pre-wrap">${JSON.stringify(data, null, 2)}</pre>
+      `;
+    }
+
+    async function testConnection() {
+      try {
+        const response = await fetch(getApiUrl());
+        const data = await response.json();
+        alert(`Connection successful! Status: ${response.status}`);
+        logRequest('GET', getApiUrl(), response.status, 'Connection test successful');
+      } catch (error) {
+        alert(`Connection failed: ${error.message}`);
+        logRequest('GET', getApiUrl(), 'Error', error.message);
+      }
+    }
+
+    async function getData() {
+      const id = document.getElementById('getId').value;
+      const url = id ? `${getApiUrl()}/${id}` : getApiUrl();
+
+      try {
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+        displayResult('getResult', data, response.status);
+        logRequest('GET', url, response.status, data);
+      } catch (error) {
+        displayResult('getResult', {
+          error: error.message
+        }, 'Error');
+        logRequest('GET', url, 'Error', error.message);
+      }
+    }
+
+    async function postData() {
+      const title = document.getElementById('postTitle').value;
+      const body = document.getElementById('postBody').value;
+
+      if (!title || !body) {
+        alert('Please fill in both title and body');
+        return;
+      }
+
+      const payload = {
+        title: title,
+        body: body,
+        userId: 1
+      };
+
+      try {
+        const response = await fetch(getApiUrl(), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        displayResult('postResult', data, response.status);
+        logRequest('POST', getApiUrl(), response.status, data);
+
+        // Clear inputs
+        document.getElementById('postTitle').value = '';
+        document.getElementById('postBody').value = '';
+      } catch (error) {
+        displayResult('postResult', {
+          error: error.message
+        }, 'Error');
+        logRequest('POST', getApiUrl(), 'Error', error.message);
+      }
+    }
+
+    async function putData() {
+      const id = document.getElementById('putId').value;
+      const title = document.getElementById('putTitle').value;
+      const body = document.getElementById('putBody').value;
+
+      if (!id || !title || !body) {
+        alert('Please fill in ID, title, and body');
+        return;
+      }
+
+      const url = `${getApiUrl()}/${id}`;
+      const payload = {
+        id: parseInt(id),
+        title: title,
+        body: body,
+        userId: 1
+      };
+
+      try {
+        const response = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        displayResult('putResult', data, response.status);
+        logRequest('PUT', url, response.status, data);
+      } catch (error) {
+        displayResult('putResult', {
+          error: error.message
+        }, 'Error');
+        logRequest('PUT', url, 'Error', error.message);
+      }
+    }
+
+    async function patchData() {
+      const id = document.getElementById('patchId').value;
+      const title = document.getElementById('patchTitle').value;
+
+      if (!id) {
+        alert('Please provide a post ID');
+        return;
+      }
+
+      if (!title) {
+        alert('Please provide at least one field to update');
+        return;
+      }
+
+      const url = `${getApiUrl()}/${id}`;
+      const payload = {};
+      if (title) payload.title = title;
+
+      try {
+        const response = await fetch(url, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        displayResult('patchResult', data, response.status);
+        logRequest('PATCH', url, response.status, data);
+      } catch (error) {
+        displayResult('patchResult', {
+          error: error.message
+        }, 'Error');
+        logRequest('PATCH', url, 'Error', error.message);
+      }
+    }
+
+    async function deleteData() {
+      const id = document.getElementById('deleteId').value;
+
+      if (!id) {
+        alert('Please provide a post ID to delete');
+        return;
+      }
+
+      const url = `${getApiUrl()}/${id}`;
+
+      try {
+        const response = await fetch(url, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+        displayResult('deleteResult', data, response.status);
+        logRequest('DELETE', url, response.status, data);
+
+        // Clear input
+        document.getElementById('deleteId').value = '';
+      } catch (error) {
+        displayResult('deleteResult', {
+          error: error.message
+        }, 'Error');
+        logRequest('DELETE', url, 'Error', error.message);
+      }
+    }
+  </script>
+</body>
+
+</html>
